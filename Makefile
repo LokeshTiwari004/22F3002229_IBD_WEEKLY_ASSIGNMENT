@@ -36,6 +36,7 @@ create-vm-subscriber:
 		gcloud compute instances create $(VM_NAME) \
 			--zone=$(ZONE) --machine-type=e2-micro \
 			--image-family=ubuntu-2404-lts-amd64 --image-project=ubuntu-os-cloud \
+			--scopes=cloud-platform \
 			--metadata bucket=$(BUCKET_NAME) \
 			--metadata-from-file startup-script=scripts/vm_startup.sh; \
 	else \
