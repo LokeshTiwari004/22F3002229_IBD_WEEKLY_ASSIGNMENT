@@ -31,11 +31,11 @@ def _process(bucket_name, object_name):
         max_len = 0
         longest = []
 
-    output_name = f"{OUTPUT_PREFIX}/{os.path.basename(object_name)}.longest.txt"
+    output_name = f"{OUTPUT_PREFIX}/{os.path.basename(object_name)}.cf.txt"
     output_text = (
         f"Input file name: {object_name}\n"
-        f"Maximum line length: {max_len}\n"
         f"Longest line contents:\n" + "\n".join(longest) + "\n"
+        f"Maximum line length: {max_len}\n"
     )
 
     out_blob = bucket.blob(output_name)
