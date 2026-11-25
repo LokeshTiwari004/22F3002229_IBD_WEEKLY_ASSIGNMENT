@@ -1,0 +1,12 @@
+click==8.5.0
+cloudpickle==3.1.2
+defusedxml==0.7.1
+joblib==1.6.0
+nltk==3.10.3
+python-dotenv==1.2.4
+regex==2026.9.29
+tqdm==4.70.1
+google-cloud-pubsub>=2.23.0
+google-cloud-storage>=2.18.0
+functions-framework>=3.8.0
+google-cloud-functions>=1.16.0
