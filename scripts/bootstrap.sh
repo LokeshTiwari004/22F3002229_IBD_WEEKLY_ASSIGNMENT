@@ -7,12 +7,26 @@ set -euo pipefail
 gcloud config set project $PROJECT_ID
 gcloud auth application-default set-quota-project $PROJECT_ID
 gcloud config set billing/quota_project $PROJECT_ID
-gcloud config set compute/region $COMPUTE_REGION
+gcloud config set compute/region $LOCATION
 
 
 if ! gcloud storage buckets list | grep -q ${BUCKET_NAME}; then
     gcloud storage buckets create gs://${BUCKET_NAME} --location=${LOCATION} --default-storage-class=${STORAGE_CLASS}
 fi
+
+# Grant Eventarc and Pub/Sub service accounts the necessary roles to allow Eventarc to trigger Cloud Functions and publish messages to Pub/Sub.
+PROJECT_NUMBER=$(gcloud projects describe ibd-3t26-22f3002229 --format="value(projectNumber)")
+
+gcloud projects add-iam-policy-binding ibd-3t26-22f3002229 \
+  --member="serviceAccount:service-${PROJECT_NUMBER}@gcp-sa-eventarc.iam.gserviceaccount.com" \
+  --role="roles/eventarc.serviceAgent"
+
+
+gcloud projects add-iam-policy-binding ibd-3t26-22f3002229 \
+  --member="serviceAccount:service-${PROJECT_NUMBER}@gs-project-accounts.iam.gserviceaccount.com" \
+  --role="roles/pubsub.publisher"
+
+echo "GCS bucket and IAM roles ready."
 
 # Create a plain Pub/Sub topic used by the publisher Cloud Function.
 # (No GCS bucket-notification based approach: uploads are handled by the
@@ -25,7 +39,3 @@ for SUB in week-7-subscriber-cf week-7-subscriber-vm week-7-subscriber-local; do
 done
 
 echo "Pub/Sub topic and subscriptions ready."
-
-# setting a virtual environment and installing dependencies for local subscriber
-uv venv
-uv pip install -r requirements.txt
