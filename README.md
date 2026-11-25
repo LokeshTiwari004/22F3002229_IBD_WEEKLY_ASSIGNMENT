@@ -1,36 +1,44 @@
-# IBD WEEK 7 ASSIGNMENTS
+# IBD Week 7 – Event-Driven Pub/Sub Pipeline
 
+## Introduction
 
-## Problem Statement
+This project demonstrates an event-driven workflow on Google Cloud Platform. When a `.txt` file is uploaded to a Cloud Storage bucket, a publisher Cloud Function publishes its metadata to a Pub/Sub topic. Three independent subscribers (Cloud Function, Compute Engine VM, and local machine) each consume that message, read the file from GCS, find the longest line(s) by character length (including ties), and write a per-subscriber output file back to GCS.
 
-Design and demonstrate an event-driven workflow on Google Cloud Platform (GCP) that reacts automatically when a text file is uploaded to a Cloud Storage bucket and processes that file through multiple independent subscribers connected to a common Pub/Sub topic.
+## Approach
 
-A file upload must trigger a Cloud Function that publishes file metadata to Pub/Sub.
+- **Fan-out via Pub/Sub**: one topic with three separate subscriptions so every subscriber receives every message independently.
+- **No bucket notifications**: uploads are handled by an Eventarc-triggered publisher Cloud Function.
+- **Shared logic**: all subscribers run identical processing and produce `<basename>.<subscriber>.txt` outputs.
+- **Automation**: `bootstrap.sh` provisions bucket/topic/subscriptions and IAM; `Makefile` drives deployment and cleanup.
 
-The same message must then be consumed and processed by three subscribers implemented on:
+## File Index
 
-- a Cloud Function,
-- a Compute Engine VM
-- your local machine.
+| File | Purpose |
+|---|---|
+| `scripts/bootstrap.sh` | Creates bucket, topic, subscriptions, and IAM bindings |
+| `scripts/publisher_cloud_function.py` | GCS-triggered publisher; publishes file metadata to Pub/Sub |
+| `scripts/subscriber_cloud_function.py` | Pub/Sub-triggered subscriber Cloud Function |
+| `scripts/vm_subscriber.py` | Pull subscriber for the Compute Engine VM |
+| `scripts/local_subscriber.py` | Pull subscriber for the local machine |
+| `scripts/vm_startup.sh` | VM startup script (venv + dependency install + run subscriber) |
+| `scripts/main.py` | Cloud Functions entry-point shim |
+| `scripts/requirements.txt` | Python dependencies for Cloud Functions |
+| `Makefile` | Recipes for bootstrap, deploy, run, and cleanup |
+| `input/sample_input.txt` | Sample input with tied longest lines |
+| `.env` | Project/bucket/location configuration |
 
-Each subscriber should perform identical logic and operate independently.
+## Setup Guide
 
-## Processing Requirement
-- Subscribers read the file info from pub/sub topic and get the file content from GCS.
-- Determine the longest line or lines by character length.
-- If several lines share the same maximum length, all must appear in the output.
-Produce an output file showing
-- the input file name,
-- the maximum line length
-- the longest line contents.
+1. Configure `.env` with `PROJECT_ID`, `BUCKET_NAME`, `GCS_PREFIX`, `LOCATION`, `STORAGE_CLASS`.
+2. Run `bash scripts/bootstrap.sh`.
+3. Deploy functions: `make create-publisher-cf` and `make create-subscriber-cf`.
+4. Start local subscriber: `make start-local-subscriber`.
+5. Create/start VM subscriber: `make create-vm-subscriber`.
+6. Upload input: `gcloud storage cp input/sample_input.txt gs://$BUCKET_NAME/$GCS_PREFIX/data/sample_input.txt`.
+7. Verify outputs in `gs://$BUCKET_NAME/$GCS_PREFIX/output/`.
+8. Cleanup: `make cleanup`.
 
-## Submission Requirements
-- .py files of publisher Cloud Function, subscriber Cloud Function, VM subscriber script and local subscriber script
-- Input file and the corresponding output from GCS.
-- Screenshots demonstrating Pub/Sub setup, Cloud Functions, VM run, local run, and GCS before / after.
-- Screencast showing the complete workflow from file upload to result generation.
-Note
-- The input text file must contain more than one line of identical maximum length to verify correct handling of ties.
-- All tasks must be executed on GCP (except local subscriber script) using GCS for input and output.
-- All the outputs should be printed/logged in console also
-- Submissions past the deadline will not be evaluated.
+## Issues Faced and Solutions
+
+1. **Eventarc bucket validation permission denied** – The Eventarc service account lacked `storage.buckets.get`. Solution: grant `roles/storage.admin` (and related roles) to the Eventarc/Pub/Sub/compute service accounts in `bootstrap.sh`.
+2. **Cloud Functions source layout** – Gen2 Python requires `main.py` and `requirements.txt` in the source directory. Solution: added `scripts/main.py` re-exporting entry points and copied `requirements.txt` into `scripts/`.
