@@ -1,0 +1,25 @@
+[vm] Listening on projects/ibd-3t26-22f3002229/subscriptions/week-7-subscriber-vm
+[vm] Received message: {'bucket': 'ibd-3t26-22f3002229', 'name': 'week-7/data/sample_input.txt'}
+[vm] Received message: {'bucket': 'ibd-3t26-22f3002229', 'name': 'week-7/data/sample_input.txt'}
+Input file name: week-7/data/sample_input.txt
+Longest line contents:
+The quick brown fox jumps over the lazy dog.
+Pack my box with five dozen liquor jugs!!!!!
+Maximum line length: 44
+
+Uploaded output to gs://ibd-3t26-22f3002229/week-7/output/sample_input.txt.vm.txt
+Input file name: week-7/data/sample_input.txt
+Longest line contents:
+The quick brown fox jumps over the lazy dog.
+Pack my box with five dozen liquor jugs!!!!!
+Maximum line length: 44
+
+Uploaded output to gs://ibd-3t26-22f3002229/week-7/output/sample_input.txt.vm.txt
+[vm] Received message: {'bucket': 'ibd-3t26-22f3002229', 'name': 'week-7/data/sample_input.txt'}
+Input file name: week-7/data/sample_input.txt
+Longest line contents:
+The quick brown fox jumps over the lazy dog.
+Pack my box with five dozen liquor jugs!!!!!
+Maximum line length: 44
+
+Uploaded output to gs://ibd-3t26-22f3002229/week-7/output/sample_input.txt.vm.txt

@@ -34,7 +34,7 @@ create-vm-subscriber:
 	if ! gcloud compute instances describe $(VM_NAME) --zone=$(ZONE) >/dev/null 2>&1; then \
 		echo "Creating VM instance $(VM_NAME) in zone $(ZONE)..."; \
 		gcloud compute instances create $(VM_NAME) \
-			--zone=$(ZONE) --machine-type=e2-micro \
+			--zone=$(ZONE) --machine-type=e2-small \
 			--image-family=ubuntu-2404-lts-amd64 --image-project=ubuntu-os-cloud \
 			--scopes=cloud-platform \
 			--metadata bucket=$(BUCKET_NAME) \
@@ -46,7 +46,7 @@ create-vm-subscriber:
 
 cleanup:
 	-mkdir -p output
-	-gcloud compute scp $(VM_NAME):~/vm_subscriber.log output/vm_subscriber.log --zone=$(ZONE)
+	-gcloud compute scp $(VM_NAME):/opt/vm-subscriber/vm_subscriber.log output/vm_subscriber.log --zone=$(ZONE)
 	-gcloud storage cp "gs://$(BUCKET_NAME)/$(GCS_PREFIX)/output/*" output/ 2>/dev/null || true
 	-pkill -f local_subscriber.py
 	-gcloud functions delete publisher-cf --gen2 --region=$(LOCATION) --quiet

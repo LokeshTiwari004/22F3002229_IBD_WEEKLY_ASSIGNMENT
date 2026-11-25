@@ -1,5 +1,4 @@
 .venv/
 data/
-output/
 answer.csv
 __pycache__
