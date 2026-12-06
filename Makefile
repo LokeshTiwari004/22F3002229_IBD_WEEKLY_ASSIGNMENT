@@ -11,7 +11,7 @@ export
 .PHONY: spwan-resources train upload-train upload-input smoke-train
 
 spwan-resources:
-	gcloud dataproc clusters import ${CLUSTER_NAME} \
+	gcloud dataproc clusters import ${DP_CLUSTER} \
         --project=${PROJECT_ID} \
         --region=${LOCATION} \
         --source=cluster-config.yaml
@@ -24,7 +24,7 @@ spwan-resources:
         --set-env-vars=PROJECT_ID=${PROJECT_ID},LOCATION=${LOCATION},DP_CLUSTER=${DP_CLUSTER},BUCKET_NAME=${BUCKET_NAME},GCS_PREFIX=week-9
 
 destroy-resources:
-	gcloud dataproc clusters delete ${CLUSTER_NAME} \
+	gcloud dataproc clusters delete ${DP_CLUSTER} \
     	--project=${PROJECT_ID} \
     	--region=${LOCATION} \
     	--quiet

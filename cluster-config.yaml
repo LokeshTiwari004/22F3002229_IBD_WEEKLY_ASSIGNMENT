@@ -1,4 +1,4 @@
-clusterName: ibd-iceberg-single-node
+clusterName: ibd-week-9
 projectId: ibd-3t26-22f3002229
 config:
   gceClusterConfig:
