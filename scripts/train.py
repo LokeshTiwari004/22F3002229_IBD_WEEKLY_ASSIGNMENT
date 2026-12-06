@@ -62,13 +62,13 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--cv-folds",
         type=int,
-        default=3,
+        default=5,
         help="Number of folds for CrossValidator. Default: %(default)s",
     )
     parser.add_argument(
         "--parallelism",
         type=int,
-        default=2,
+        default=3,
         help="Number of models to train in parallel during cross-validation. "
         "Default: %(default)s",
     )
