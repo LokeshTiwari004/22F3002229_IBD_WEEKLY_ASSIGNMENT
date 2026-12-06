@@ -8,7 +8,7 @@ SHELL := /bin/bash
 -include .env
 export
 
-.PHONY: spwan-resources train upload-train upload-input smoke-train
+.PHONY: spwan-resources train upload-train upload-input smoke-train upload-inference sample-test demo-inference
 
 spwan-resources:
 	gcloud dataproc clusters import ${DP_CLUSTER} \
@@ -63,3 +63,19 @@ smoke-train:
 		--test-path input/mnist.t.bz2 \
 		--model-output /tmp/opencode/decision_tree_mnist \
 		--cv-folds 2 --parallelism 2
+
+# --- inference demo ---
+INFERENCE_SCRIPT := scripts/inference.py
+INFERENCE_SCRIPT_URI := ${GCS_BASE}/scripts/inference.py
+SAMPLE_INPUT := input/mnist.t.bz2
+SAMPLE_CSV := build/mnist_test_10.csv
+TEST_CSV_URI := ${GCS_BASE}/test/mnist_test_10.csv
+
+upload-inference:
+	gcloud storage cp ${INFERENCE_SCRIPT} ${INFERENCE_SCRIPT_URI}
+
+sample-test:
+	python3 scripts/sample_csv.py --input ${SAMPLE_INPUT} --output ${SAMPLE_CSV} --rows 10
+
+demo-inference: upload-inference sample-test
+	gcloud storage cp ${SAMPLE_CSV} ${TEST_CSV_URI}
