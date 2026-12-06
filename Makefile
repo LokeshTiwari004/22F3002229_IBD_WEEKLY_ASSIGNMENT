@@ -8,7 +8,7 @@ SHELL := /bin/bash
 -include .env
 export
 
-.PHONY: spwan-resources
+.PHONY: spwan-resources train upload-train upload-input smoke-train
 
 spwan-resources:
 	gcloud dataproc clusters import ${CLUSTER_NAME} \
@@ -33,3 +33,33 @@ destroy-resources:
 	  --no-gen2 \
 	  --region ${LOCATION} \
 	  --quiet
+
+# --- training pipeline ---
+GCS_BASE := gs://${BUCKET_NAME}/${GCS_PREFIX}
+TRAIN_SCRIPT := scripts/train.py
+TRAIN_SCRIPT_URI := ${GCS_BASE}/scripts/train.py
+MODEL_OUTPUT := ${GCS_BASE}/models/decision_tree_mnist
+
+upload-input:
+	gcloud storage cp input/mnist.bz2 input/mnist.t.bz2 ${GCS_BASE}/input/
+
+upload-train:
+	gcloud storage cp ${TRAIN_SCRIPT} ${TRAIN_SCRIPT_URI}
+
+train: upload-input upload-train
+	gcloud dataproc jobs submit pyspark ${TRAIN_SCRIPT_URI} \
+		--cluster=${DP_CLUSTER} \
+		--project=${PROJECT_ID} \
+		--region=${LOCATION} \
+		-- \
+		--train-path ${GCS_BASE}/input/mnist.bz2 \
+		--test-path ${GCS_BASE}/input/mnist.t.bz2 \
+		--model-output ${MODEL_OUTPUT} \
+		--cv-folds 5 --parallelism 3
+
+smoke-train:
+	PATH="${CURDIR}/.venv/bin:$$PATH" spark-submit --master 'local[2]' ${TRAIN_SCRIPT} \
+		--train-path input/mnist.bz2 \
+		--test-path input/mnist.t.bz2 \
+		--model-output /tmp/opencode/decision_tree_mnist \
+		--cv-folds 2 --parallelism 2
