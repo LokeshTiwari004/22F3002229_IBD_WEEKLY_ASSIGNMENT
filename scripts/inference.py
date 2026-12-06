@@ -3,6 +3,7 @@
 import argparse
 
 from pyspark.ml import PipelineModel
+from pyspark.ml.evaluation import MulticlassClassificationEvaluator
 from pyspark.ml.feature import VectorAssembler
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
@@ -27,17 +28,19 @@ def main() -> None:
             .option("inferSchema", True)
             .csv(args.test_csv)
         )
+        has_label = "label" in df.columns
 
         # A CSV is flat: assemble the feature columns the model expects.
         if "features" not in df.columns:
             feature_cols = [c for c in df.columns if c not in {"label", "indexedLabel"}]
             df = VectorAssembler(inputCols=feature_cols, outputCol="features").transform(df)
-        if "label" not in df.columns:
+        if not has_label:
             df = df.withColumn("label", F.lit(0.0))
 
         predictions = model.transform(df)
 
-        # Map the indexed prediction back to the original digit label.
+        # Decode the class index back to the original digit. The mapping lives
+        # in the saved model's StringIndexer stage; it is not written out.
         labels = model.stages[0].labels
         label_map = F.create_map(
             [F.lit(v) for i, label in enumerate(labels) for v in (i, label)]
@@ -47,11 +50,19 @@ def main() -> None:
             F.element_at(label_map, F.col("prediction").cast("int")),
         )
 
-        output = predictions.select("predictedLabel", "prediction")
+        output = predictions.select(
+            *(["label"] if has_label else []), "predictedLabel"
+        )
         output.show()
         output.coalesce(1).write.mode("overwrite").option("header", True).csv(
             args.output_path
         )
+
+        if has_label:
+            score = MulticlassClassificationEvaluator(
+                labelCol="indexedLabel", metricName="weightedPrecision"
+            ).evaluate(predictions)
+            print(f"weightedPrecision: {score:.4f}")
     finally:
         spark.stop()
 
