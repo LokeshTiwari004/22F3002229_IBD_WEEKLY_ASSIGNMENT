@@ -18,25 +18,22 @@ Example Dataproc submission::
         --cv-folds 3
 """
 
-import argparse
 import os
-
+import argparse
 from pyspark.ml import Pipeline
-from pyspark.ml.classification import (
-    DecisionTreeClassificationModel,
-    DecisionTreeClassifier,
-)
+from pyspark.ml.classification import DecisionTreeClassificationModel, DecisionTreeClassifier
 from pyspark.ml.evaluation import MulticlassClassificationEvaluator
 from pyspark.ml.feature import StringIndexer
 from pyspark.ml.tuning import CrossValidator, ParamGridBuilder
 from pyspark.sql import SparkSession
 
-DEFAULT_TRAIN_PATH = "./input/mnist.bz2"
-DEFAULT_TEST_PATH = "./input/mnist.t.bz2"
 
 # Default destination for the trained model artifact (GCS bucket from .env).
 _DEFAULT_BUCKET = os.environ.get("BUCKET_NAME", "ibd-3t26-22f3002229")
 _DEFAULT_PREFIX = os.environ.get("GCS_PREFIX", "week-9")
+
+DEFAULT_TRAIN_PATH = f"gs://{_DEFAULT_BUCKET}/{_DEFAULT_PREFIX}/input/mnist.bz2"
+DEFAULT_TEST_PATH = f"gs://{_DEFAULT_BUCKET}/{_DEFAULT_PREFIX}/input/mnist.t.bz2"
 DEFAULT_MODEL_OUTPUT = f"gs://{_DEFAULT_BUCKET}/{_DEFAULT_PREFIX}/models/decision_tree_mnist"
 
 
