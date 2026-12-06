@@ -1,4 +1,5 @@
 .venv/
-data/
+input/
 output/
 answer.csv
+*/__pycache__/
