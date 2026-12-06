@@ -1,0 +1,29 @@
+clusterName: ibd-iceberg-single-node
+projectId: ibd-3t26-22f3002229
+config:
+  gceClusterConfig:
+    subnetworkUri: default
+    internalIpOnly: true
+    serviceAccountScopes:
+      - "https://www.googleapis.com/auth/cloud-platform"
+  endpointConfig:
+    enableHttpPortAccess: true
+  masterConfig:
+    machineTypeUri: n4a-standard-4
+    diskConfig:
+      bootDiskType: hyperdisk-balanced
+      bootDiskSizeGb: 50
+  workerConfig:
+    numInstances: 2
+    machineTypeUri: n4a-standard-4
+    diskConfig:
+      bootDiskType: hyperdisk-balanced
+      bootDiskSizeGb: 75
+  softwareConfig:
+    imageVersion: 2.3-ubuntu22-arm
+    properties:
+      spark:spark.dataproc.engine: "lightningEngine"
+      spark:spark.dataproc.lightningEngine.runtime: "default"
+      dataproc:dataproc.logging.stackdriver.job.driver.enable: "true"
+  lifecycleConfig:
+    idleDeleteTtl: 3600s
