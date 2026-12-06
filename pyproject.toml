@@ -1,0 +1,7 @@
+[project]
+name = "22f3002229-ibd-weekly-assignment"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "pyspark[ml,sql]>=4.3.0",
+]
