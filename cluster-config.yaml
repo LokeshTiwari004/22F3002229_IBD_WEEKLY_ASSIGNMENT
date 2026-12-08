@@ -25,5 +25,5 @@ config:
       spark:spark.dataproc.engine: "lightningEngine"
       spark:spark.dataproc.lightningEngine.runtime: "default"
       dataproc:dataproc.logging.stackdriver.job.driver.enable: "true"
-  lifecycleConfig:
-    idleDeleteTtl: 3600s
+  # lifecycleConfig:
+  #   idleDeleteTtl: 3600s

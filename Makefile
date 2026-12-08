@@ -30,7 +30,7 @@ destroy-resources:
     	--quiet
 
 	gcloud functions delete ${GCF} \
-	  --no-gen2 \
+	  --gen2 \
 	  --region ${LOCATION} \
 	  --quiet
 
